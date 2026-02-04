@@ -34,10 +34,16 @@ module.exports.getListingById = async (req, res) => {
  * Create listing
  */
 module.exports.createListing = async (req, res) => {
-  const listing = new Listing(req.body.listing);
+  // 1. Handle flat (React) or nested (EJS) data
+  const listingData = req.body.listing || req.body;
+  const listing = new Listing(listingData);
 
-  listing.owner = req.user.id;
+  // 2. Set the owner (CRITICAL: comes from the JWT middleware)
+  // Ensure req.user exists (middleware should handle this, but good to know)
+  listing.owner = req.user.id; 
 
+  // 3. SAFE Image handling
+  // Only try to read 'path' and 'filename' if req.file actually exists
   if (req.file) {
     listing.image = {
       url: req.file.path,
@@ -52,7 +58,6 @@ module.exports.createListing = async (req, res) => {
     listing,
   });
 };
-
 /**
  * PUT /api/listings/:id
  * Update listing
