@@ -12,9 +12,16 @@ const Navbar = () => {
   return (
     <nav className="navbar navbar-expand-lg">
       <div className="container-fluid">
-        <Link className="navbar-brand" to="/">
-          Wanderlust
+        <Link className="navbar-brand" to="/listings">
+       <i class="fa-solid fa-compass fs-2 text-dolor:danger"></i>
+
+        
         </Link>
+        <Link className="navbar-brand" to="/listings">
+       <b>Livenza</b>
+        
+        </Link>
+
 
         <div className="collapse navbar-collapse">
           <ul className="navbar-nav ms-auto">

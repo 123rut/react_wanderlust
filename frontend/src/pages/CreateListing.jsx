@@ -22,32 +22,50 @@ const CreateListing = () => {
   };
 
   // handle submit
+  // handle submit
   const handleSubmit = async (e) => {
     e.preventDefault();
+    console.log("1. Submit clicked"); // Checkpoint 1
     setError("");
 
     try {
       const formData = new FormData();
 
-      // listing fields
-      Object.keys(listing).forEach((key) => {
-        formData.append(`listing[${key}]`, listing[key]);
-      });
+      // 🔴 OLD (Causes 400 Error):
+      // formData.append("title", listing.title);
 
-      // ✅ correct multer field name
+      // ✅ NEW (Passes Validation):
+      // We wrap the keys in "listing[key]" so the backend receives { listing: { title: "..." } }
+      formData.append("listing[title]", listing.title);
+      formData.append("listing[description]", listing.description);
+      formData.append("listing[location]", listing.location);
+      formData.append("listing[country]", listing.country);
+      formData.append("listing[price]", listing.price);
+
+      // Image handling is correct, keep this as is
       if (image) {
         formData.append("image", image);
       }
-
-      await api.post("/listings", formData);
+console.log("2. Sending request..."); // Checkpoint 2
+      // Send the request
+      await api.post("/listings", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+      console.log("3. Request Success! Attempting to navigate..."); // Checkpoint 3
 
       navigate("/listings");
+      console.log("4. Navigate called"); // Checkpoint 4
     } catch (err) {
-      console.error(err);
-      setError("Failed to create listing");
+      console.error(
+        "Error creating listing:",
+        err.response?.data || err.message,
+      );
+      // Show the actual error message from the backend if available
+      setError(err.response?.data?.error || "Failed to create listing");
     }
   };
-
   return (
     <div className="row">
       <div className="col-8 offset-2">
@@ -65,6 +83,7 @@ const CreateListing = () => {
               className="form-control"
               value={listing.title}
               onChange={handleChange}
+              encype="multipart/form-data"
               required
             />
           </div>

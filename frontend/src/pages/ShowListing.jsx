@@ -42,20 +42,21 @@ const ShowListing = () => {
 
   if (!listing) return <h3>Loading...</h3>;
 
-  const isOwner =
-    currentUser  &&  listing.owner.id === currentUser.id;
+  const isOwner = 
+  currentUser && 
+  (listing.owner._id === currentUser.id || listing.owner._id === currentUser._id);
 
   return (
     <>
       {/* TITLE */}
       <div className="row mt-3">
         <div className="col-8 offset-2">
-          <h3>{listing.title}</h3>
+          <h3>{listing.title}:</h3>
         </div>
       </div>
 
       {/* CARD */}
-      <div className="card col-6 offset-3 show-card">
+      <div className="card col-8 offset-2 show-card">
         <img
           src={listing.image?.url}
           className="card-img-top show-img"
@@ -66,10 +67,10 @@ const ShowListing = () => {
           <p className="card-text">
             <i>Owned by: {listing.owner.username}</i>
           </p>
-          <p>{listing.description}</p>
-          <p>₹ {listing.price.toLocaleString("en-IN")}</p>
-          <p>{listing.location}</p>
-          <p>{listing.country}</p>
+          <p>Desciption :{listing.description}</p>
+          <p>Price : ₹ {listing.price.toLocaleString("en-IN")}</p>
+          <p>Location : {listing.location}</p>
+          <p>Country : {listing.country}</p>
         </div>
       </div>
 

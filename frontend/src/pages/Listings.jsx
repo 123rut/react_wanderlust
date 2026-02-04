@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
-
+import "./Listing.css";
 const Listings = () => {
   const [listings, setListings] = useState([]);
   const [showTax, setShowTax] = useState(false);
@@ -64,7 +64,7 @@ const Listings = () => {
       {/* LISTINGS */}
       <div className="row mt-3">
         {listings.map((listing) => (
-          <div className="col mb-4" key={listing._id}>
+          <div className="col-12 col-md-6 col-lg-3 mb-4" key={listing._id}>
             <div className="card listing-card h-100">
               <Link to={`/listings/${listing._id}`} className="listing-link">
                 <img

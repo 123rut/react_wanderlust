@@ -1,0 +1,35 @@
+.filters {
+  display: flex;             /* Aligns items in a row */
+  align-items: center;       /* Centers items vertically */
+  width: 100%;               /* Takes full width */
+  overflow-x: auto;          /* Enables horizontal scrolling if they don't fit */
+  white-space: nowrap;       /* Prevents wrapping to the next line */
+  padding: 1rem 0;           /* Adds spacing top and bottom */
+  gap: 2rem;                 /* Space between each filter icon */
+  scrollbar-width: none;     /* Hides scrollbar for Firefox */
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.filters::-webkit-scrollbar {
+  display: none;
+}
+
+/* Individual filter item */
+.filter {
+  text-align: center;        /* Centers text below icon */
+  margin-right: 0;           /* We use 'gap' in parent instead */
+  opacity: 0.7;              /* Default look */
+  cursor: pointer;
+  min-width: 80px;           /* Ensures items don't get squished too small */
+  transition: opacity 0.2s;
+}
+
+.filter:hover {
+  opacity: 1;
+  border-bottom: 2px solid #000; /* Optional: adds a bottom line on hover like Airbnb */
+}
+
+.filter p {
+  font-size: 0.8rem;
+  margin-top: 0.2rem;
+}
