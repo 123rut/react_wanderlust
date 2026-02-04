@@ -13,7 +13,7 @@ const Navbar = () => {
     <nav className="navbar navbar-expand-lg">
       <div className="container-fluid">
         <Link className="navbar-brand" to="/listings">
-       <i class="fa-solid fa-compass fs-2 text-dolor:danger"></i>
+       <i className="fa-solid fa-compass fs-2 text-dolor:danger"></i>
 
         
         </Link>
