@@ -17,11 +17,11 @@ const app = express();
 app.use(cors({
   origin: [
     "http://localhost:5173",
-    "https://livenza-frontend.onrender.com/"
+    "https://livenza-frontend.onrender.com"
   ],
-  credentials: true,
+  
 }));
-app.options(/.*/, cors());
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

@@ -11,7 +11,7 @@ const Footer = () => {
         </div>
 
         <div className="f-info-brand">
-          &copy; Wanderlust Private Limited
+          &copy; Livenza Private Limited
         </div>
 
         <div className="f-info-links">
