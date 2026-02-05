@@ -14,13 +14,26 @@ const userRoutes = require("./routes/user");
 const app = express();
 
 // middleware
-app.use(cors({
-  origin: [
-    "http://localhost:5173",
-    "https://livenza-frontend.onrender.com"
-  ],
-  
-}));
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://livenza-frontend.onrender.com",
+];
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      // allow requests with no origin (Postman, server-to-server)
+      if (!origin) return callback(null, true);
+
+      if (allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      } else {
+        return callback(new Error("Not allowed by CORS"));
+      }
+    },
+    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
