@@ -23,14 +23,20 @@ const ShowListing = () => {
 
   // 🔹 submit review
   const submitReview = async (e) => {
-    e.preventDefault();
-    await api.post(
-      `/listings/${id}/reviews`,
-      { review },
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-    window.location.reload();
-  };
+  e.preventDefault();
+
+  await api.post(`/listings/${id}/reviews`, {
+    review: {
+      rating: Number(review.rating),
+      comment: review.comment,
+    },
+  });
+
+  const res = await api.get(`/listings/${id}`);
+  setListing(res.data);
+
+  setReview({ rating: 5, comment: "" });
+};
 
   // 🔹 delete listing
   const deleteListing = async () => {
