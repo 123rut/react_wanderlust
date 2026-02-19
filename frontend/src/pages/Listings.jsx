@@ -1,24 +1,38 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation  } from "react-router-dom";
 import api from "../api/axios";
 import "./Listing.css";
 const Listings = () => {
   const [listings, setListings] = useState([]);
   const [showTax, setShowTax] = useState(false);
-
+  const [selectedCategory, setSelectedCategory] = useState("");
+    const location = useLocation();
   // 🔹 fetch listings
   useEffect(() => {
     const fetchListings = async () => {
-        try{
-   const res = await api.get("/listings");
-      setListings(res.data);
-        }catch(err){
-            console.error(err);
-        }
-   
+      try {
+        const res = await api.get("/listings");
+        setListings(res.data);
+        setSelectedCategory("");
+      } catch (err) {
+        console.error(err);
+      }
+
     };
     fetchListings();
-  }, []);
+  }, [location]);
+
+  const handleCategoryClick = async (category) => {
+    try {
+      setSelectedCategory(category);
+
+      const res = await api.get(`/listings/category/${category}`);
+
+      setListings(res.data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   return (
     <>
@@ -37,7 +51,9 @@ const Listings = () => {
           { icon: "fa-igloo", label: "Dome" },
           { icon: "fa-sailboat", label: "Boat house" },
         ].map((f) => (
-          <div className="filter" key={f.label}>
+          <div className={`filter ${selectedCategory === f.label ? "active" : ""
+            }`} key={f.label}
+             onClick={() => handleCategoryClick(f.label)}>
             <div>
               <i className={`fa-solid ${f.icon}`}></i>
             </div>

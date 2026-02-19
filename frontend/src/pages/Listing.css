@@ -21,12 +21,16 @@
   opacity: 0.7;              /* Default look */
   cursor: pointer;
   min-width: 80px;           /* Ensures items don't get squished too small */
-  transition: opacity 0.2s;
+  transition: all  0.2s ease;
 }
 
 .filter:hover {
   opacity: 1;
   border-bottom: 2px solid #000; /* Optional: adds a bottom line on hover like Airbnb */
+}
+.filter.active {
+  opacity: 1;
+  border-bottom: 2px solid #000;
 }
 
 .filter p {

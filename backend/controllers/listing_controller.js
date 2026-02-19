@@ -10,6 +10,17 @@ module.exports.getAllListings = async (req, res) => {
   res.status(200).json(listings);
 };
 
+
+module.exports.getListingsByCategory = async (req, res) => {
+  const { category } = req.params;
+
+  const listings = await Listing.find({
+   category: new RegExp(`^${category}$`, "i"),
+  });
+
+  res.status(200).json(listings);
+};
+
 /**
  * GET /api/listings/:id
  * Get single listing

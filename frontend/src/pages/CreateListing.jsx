@@ -11,6 +11,7 @@ const CreateListing = () => {
     price: "",
     country: "",
     location: "",
+    category: "",
   });
 
   const [image, setImage] = useState(null);
@@ -41,12 +42,13 @@ const CreateListing = () => {
       formData.append("listing[location]", listing.location);
       formData.append("listing[country]", listing.country);
       formData.append("listing[price]", listing.price);
+      formData.append("listing[category]", listing.category);
 
       // Image handling is correct, keep this as is
       if (image) {
         formData.append("image", image);
       }
-console.log("2. Sending request..."); // Checkpoint 2
+      console.log("2. Sending request..."); // Checkpoint 2
       // Send the request
       await api.post("/listings", formData, {
         headers: {
@@ -108,7 +110,34 @@ console.log("2. Sending request..."); // Checkpoint 2
               className="form-control"
               onChange={(e) => setImage(e.target.files[0])}
             />
+
           </div>
+
+          {/*category */}
+          <div className="mb-3">
+            <label className="form-label">Category</label>
+            <select
+              name="category"
+              className="form-control"
+              value={listing.category}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Select Category</option>
+         
+              <option value="Rooms">Rooms</option>
+              <option value="Iconic Cities">Iconic Cities</option>
+              <option value="Mountains">Mountains</option>
+              <option value="Castles">Castles</option>
+              <option value="Amazing Pools">Amazing Pools</option>
+              <option value="Camping">Camping</option>
+              <option value="Farms">Farms</option>
+              <option value="Arctic Pools">Arctic Pools</option>
+              <option value="Dome">Dome</option>
+              <option value="Boat House">Boat House</option>
+            </select>
+          </div>
+
 
           {/* PRICE + COUNTRY */}
           <div className="row">

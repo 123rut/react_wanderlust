@@ -18,6 +18,11 @@ const upload = multer({ storage });
  * GET  /api/listings        → all listings
  * POST /api/listings        → create listing
  */
+
+router.get(
+  "/category/:category",
+  wrapAsync(listingController.getListingsByCategory)
+);
 router
   .route("/")
   .get(wrapAsync(listingController.getAllListings))

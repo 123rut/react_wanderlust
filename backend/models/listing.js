@@ -33,6 +33,10 @@ const listingSchema = new Schema(
       required: true,
       trim: true,
     },
+    category:{
+      index:true,
+      type:String,
+    },
     country: {
       type: String,
       required: true,

@@ -12,6 +12,7 @@ const EditListing = () => {
     price: 0,
     country: "",
     location: "",
+    category:"",
   });
 
   const [image, setImage] = useState(null);
@@ -30,6 +31,7 @@ const EditListing = () => {
           price: res.data.price,
           country: res.data.country,
           location: res.data.location,
+          category:res.data.category||"",
         });
 
         setOriginalImage(res.data.image?.url || "");
@@ -53,6 +55,8 @@ const EditListing = () => {
     setError("");
 
     const formData = new FormData();
+console.log("🔥 CATEGORY VALUE:", listing.category);
+console.log("🔥 FULL DATA:", listing);
 
     Object.keys(listing).forEach((key) => {
       formData.append(`listing[${key}]`, listing[key]);
@@ -60,7 +64,7 @@ const EditListing = () => {
 
     if (image) {
       // 🔥 must match multer field name
-      formData.append("listing[image]", image);
+      formData.append("image", image);
     }
 
     try {
@@ -73,7 +77,10 @@ const EditListing = () => {
       navigate(`/listings/${id}`);
     } catch (err) {
       console.error(err);
-      setError("Failed to update listing");
+
+  setError(
+    err.response?.data?.message || "Failed to update listing"
+  );
     }
   };
 
@@ -133,6 +140,31 @@ const EditListing = () => {
                 onChange={(e) => setImage(e.target.files[0])}
               />
             </div>
+
+             {/*category */}
+          <div className="mb-3">
+            <label className="form-label">Category</label>
+            <select
+              name="category"
+              className="form-control"
+              value={listing.category}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Select Category</option>
+         
+              <option value="Rooms">Rooms</option>
+              <option value="Iconic Cities">Iconic Cities</option>
+              <option value="Mountains">Mountains</option>
+              <option value="Castles">Castles</option>
+              <option value="Amazing Pools">Amazing Pools</option>
+              <option value="Camping">Camping</option>
+              <option value="Farms">Farms</option>
+              <option value="Arctic Pools">Arctic Pools</option>
+              <option value="Dome">Dome</option>
+              <option value="Boat House">Boat House</option>
+            </select>
+          </div>
 
             {/* PRICE + COUNTRY */}
             <div className="row">
