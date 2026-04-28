@@ -15,35 +15,48 @@ const generateToken = (user) => {
   );
 };
 
+const buildAuthResponse = (user) => ({
+  user: {
+    id: user._id,
+    username: user.username,
+    email: user.email,
+  },
+});
+
+const buildCookieOptions = () => {
+  const isProduction = process.env.NODE_ENV === "production";
+
+  return {
+    httpOnly: true,
+    sameSite: isProduction ? "none" : "lax",
+    secure: isProduction,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+    path: "/",
+  };
+};
+
 /**
  * REGISTER
  * POST /api/users/register
  */
 module.exports.signup = async (req,res,next) => {
   const { username, email, password } = req.body;
+  const normalizedEmail = email.toLowerCase();
 
-  if (!username || !email || !password) {
-    throw new ExpressError(400, "All fields are required");
-  }
-
-  const existingUser = await User.findOne({ email });
+  const existingUser = await User.findOne({ email: normalizedEmail });
   if (existingUser) {
     throw new ExpressError(400, "Email already registered");
   }
 
-  const user = new User({ username, email, password });
+  const user = new User({ username, email: normalizedEmail, password });
   await user.save();
 
   const token = generateToken(user);
-console.log("JWT_SECRET:", process.env.JWT_SECRET);
+  res.cookie("token", token, buildCookieOptions());
+  res.set("Cache-Control", "no-store");
   res.status(201).json({
+    ...buildAuthResponse(user),
     message: "User registered successfully",
-    token,
-    user: {
-      id: user._id,
-      username: user.username,
-      email: user.email,
-    },
   });
 };
 
@@ -53,35 +66,26 @@ console.log("JWT_SECRET:", process.env.JWT_SECRET);
  */
 module.exports.login = async (req,res,next) => {
   const { email, password } = req.body;
+  const normalizedEmail = email.toLowerCase();
 
-  if (!email || !password) {
-    throw new ExpressError(400, "Email and password are required");
-  }
-
-  const user = await User.findOne({ email });
-  
+  const user = await User.findOne({ email: normalizedEmail }).select("+password");
 
   if (!user) {
     throw new ExpressError(401, "Invalid email or password");
   }
 
   const isMatch = await user.comparePassword(password);
-    console.log("Password match:", isMatch);
 
   if (!isMatch) {
     throw new ExpressError(401, "Invalid email or password");
   }
 
   const token = generateToken(user);
-console.log("JWT_SECRET:", process.env.JWT_SECRET);
+  res.cookie("token", token, buildCookieOptions());
+  res.set("Cache-Control", "no-store");
   res.status(200).json({
+    ...buildAuthResponse(user),
     message: "Login successful",
-    token,
-    user: {
-      id: user._id,
-      username: user.username,
-      email: user.email,
-    },
   });
 };
 
@@ -95,7 +99,20 @@ module.exports.getCurrentUser = async (req,res,next) => {
   if (!user) {
     throw new ExpressError(404, "User not found");
   }
-console.log("JWT_SECRET:", process.env.JWT_SECRET);
+  res.set("Cache-Control", "no-store");
   res.status(200).json(user);
+};
+
+module.exports.logout = async (req, res) => {
+  const cookieOptions = buildCookieOptions();
+
+  res.clearCookie("token", {
+    httpOnly: cookieOptions.httpOnly,
+    sameSite: cookieOptions.sameSite,
+    secure: cookieOptions.secure,
+    path: cookieOptions.path,
+  });
+  res.set("Cache-Control", "no-store");
+  res.status(200).json({ message: "Logout successful" });
 };
 

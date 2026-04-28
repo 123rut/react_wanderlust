@@ -12,7 +12,30 @@ const listingController = require("../controllers/listing_controller");
 
 const multer = require("multer");
 const { storage } = require("../cloudConfig");
-const upload = multer({ storage });
+const ExpressError = require("../utils/ExpressError");
+const { createRateLimiter } = require("../middleware/security");
+
+const writeRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 40,
+  message: "Too many write requests. Please slow down and try again shortly.",
+});
+
+const upload = multer({
+  storage,
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+  },
+  fileFilter(req, file, cb) {
+    const allowedMimeTypes = ["image/jpeg", "image/png", "image/jpg"];
+
+    if (!allowedMimeTypes.includes(file.mimetype)) {
+      return cb(new ExpressError(400, "Only JPG, JPEG, and PNG images are allowed"));
+    }
+
+    return cb(null, true);
+  },
+});
 
 /**
  * GET  /api/listings        → all listings
@@ -28,6 +51,7 @@ router
   .get(wrapAsync(listingController.getAllListings))
   .post(
     isAuthenticated,
+    writeRateLimiter,
     upload.single("image"),
     validateListing,
     wrapAsync(listingController.createListing)
@@ -44,6 +68,7 @@ router
   .put(
     isAuthenticated,
     isOwner,
+    writeRateLimiter,
     upload.single("image"),
     validateListing,
     wrapAsync(listingController.updateListing)
@@ -51,6 +76,7 @@ router
   .delete(
     isAuthenticated,
     isOwner,
+    writeRateLimiter,
     wrapAsync(listingController.deleteListing)
   );
 

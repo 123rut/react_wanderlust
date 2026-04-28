@@ -10,6 +10,13 @@ const {
 } = require("../middleware/auth");
 
 const reviewController = require("../controllers/review_controller");
+const { createRateLimiter } = require("../middleware/security");
+
+const reviewRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  message: "Too many review actions. Please try again later.",
+});
 
 /**
  * POST /api/listings/:id/reviews
@@ -18,6 +25,7 @@ const reviewController = require("../controllers/review_controller");
 router.post(
   "/",
   isAuthenticated,
+  reviewRateLimiter,
   validateReview,
   wrapAsync(reviewController.createReview)
 );
@@ -30,6 +38,7 @@ router.delete(
   "/:reviewId",
   isAuthenticated,
   isReviewAuthor,
+  reviewRateLimiter,
   wrapAsync(reviewController.deleteReview)
 );
 

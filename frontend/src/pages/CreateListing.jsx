@@ -26,17 +26,10 @@ const CreateListing = () => {
   // handle submit
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("1. Submit clicked"); // Checkpoint 1
     setError("");
 
     try {
       const formData = new FormData();
-
-      // 🔴 OLD (Causes 400 Error):
-      // formData.append("title", listing.title);
-
-      // ✅ NEW (Passes Validation):
-      // We wrap the keys in "listing[key]" so the backend receives { listing: { title: "..." } }
       formData.append("listing[title]", listing.title);
       formData.append("listing[description]", listing.description);
       formData.append("listing[location]", listing.location);
@@ -48,17 +41,14 @@ const CreateListing = () => {
       if (image) {
         formData.append("image", image);
       }
-      console.log("2. Sending request..."); // Checkpoint 2
-      // Send the request
+
       await api.post("/listings", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
         },
       });
-      console.log("3. Request Success! Attempting to navigate..."); // Checkpoint 3
 
       navigate("/listings");
-      console.log("4. Navigate called"); // Checkpoint 4
     } catch (err) {
       console.error(
         "Error creating listing:",
@@ -85,7 +75,6 @@ const CreateListing = () => {
               className="form-control"
               value={listing.title}
               onChange={handleChange}
-              encype="multipart/form-data"
               required
             />
           </div>

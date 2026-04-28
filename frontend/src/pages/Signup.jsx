@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/axios";
+import { useAuth } from "../context/useAuth";
 
 const Signup = () => {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [formData, setFormData] = useState({
     username: "",
@@ -29,9 +31,10 @@ const Signup = () => {
     try {
       const res = await api.post("/users/signup", formData);
 
-      // 🔐 if backend sends JWT on signup
-      if (res.data.token) {
-        localStorage.setItem("token", res.data.token);
+      if (res.data.user) {
+        login({
+          user: res.data.user,
+        });
       }
 
       navigate("/listings");

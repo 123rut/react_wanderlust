@@ -55,8 +55,6 @@ const EditListing = () => {
     setError("");
 
     const formData = new FormData();
-console.log("🔥 CATEGORY VALUE:", listing.category);
-console.log("🔥 FULL DATA:", listing);
 
     Object.keys(listing).forEach((key) => {
       formData.append(`listing[${key}]`, listing[key]);
@@ -78,9 +76,9 @@ console.log("🔥 FULL DATA:", listing);
     } catch (err) {
       console.error(err);
 
-  setError(
-    err.response?.data?.message || "Failed to update listing"
-  );
+      setError(
+        err.response?.data?.error || "Failed to update listing"
+      );
     }
   };
 

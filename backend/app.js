@@ -1,10 +1,14 @@
 require("dotenv").config();
 
 const express = require("express");
-const mongoose = require("mongoose");
 const cors = require("cors");
 
 const ExpressError = require("./utils/ExpressError");
+const {
+  buildCorsOptions,
+  enforceTrustedOrigin,
+  securityHeaders,
+} = require("./middleware/security");
 
 // routes
 const listingRoutes = require("./routes/listing");
@@ -12,33 +16,15 @@ const reviewRoutes = require("./routes/review");
 const userRoutes = require("./routes/user");
 
 const app = express();
+app.set("trust proxy", 1);
+app.disable("x-powered-by");
 
 // middleware
-const allowedOrigins = [
-  "http://localhost:5173",
-  "https://livenza-frontend.onrender.com",
-];
-app.use(
-  cors({
-    origin: function (origin, callback) {
-      // allow requests with no origin (Postman, server-to-server)
-      if (!origin) return callback(null, true);
-
-      if (allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      } else {
-        return callback(new Error("Not allowed by CORS"));
-      }
-    },
-    methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
-
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-
+app.use(cors(buildCorsOptions()));
+app.use(securityHeaders);
+app.use(enforceTrustedOrigin);
+app.use(express.json({ limit: "100kb" }));
+app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 
 // routes
 app.use("/api/listings", listingRoutes);
@@ -52,6 +38,18 @@ app.use((req, res, next) => {
 
 // error handler
 app.use((err, req, res, next) => {
+  if (err.name === "MulterError") {
+    const message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "Image upload must be 5MB or smaller"
+        : err.message;
+    return res.status(400).json({ error: message });
+  }
+
+  if (err.name === "CastError") {
+    return res.status(400).json({ error: "Invalid resource id" });
+  }
+
   const { statusCode = 500, message = "Something went wrong" } = err;
   res.status(statusCode).json({ error: message });
 });

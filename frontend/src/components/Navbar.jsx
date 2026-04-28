@@ -1,11 +1,12 @@
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/useAuth";
 
 const Navbar = () => {
   const navigate = useNavigate();
-  const isLoggedIn = Boolean(localStorage.getItem("token"));
+  const { isAuthenticated, logout, user } = useAuth();
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
+  const handleLogout = async () => {
+    await logout();
     navigate("/login");
   };
 
@@ -34,7 +35,7 @@ const Navbar = () => {
             </li>
 
             {/* 🔐 LOGGED-IN ONLY */}
-            {isLoggedIn && (
+            {isAuthenticated && (
               <li className="nav-item">
                 <Link className="nav-link" to="/listings/new">
                   Add Listing
@@ -43,7 +44,7 @@ const Navbar = () => {
             )}
 
             {/* AUTH BUTTONS */}
-            {!isLoggedIn ? (
+            {!isAuthenticated ? (
               <>
                 <li className="nav-item">
                   <Link className="nav-link" to="/login">
@@ -57,14 +58,19 @@ const Navbar = () => {
                 </li>
               </>
             ) : (
-              <li className="nav-item">
-                <button
-                  className="btn btn-link nav-link"
-                  onClick={handleLogout}
-                >
-                  Logout
-                </button>
-              </li>
+              <>
+                <li className="nav-item">
+                  <span className="nav-link">Hi, {user?.username}</span>
+                </li>
+                <li className="nav-item">
+                  <button
+                    className="btn btn-link nav-link"
+                    onClick={handleLogout}
+                  >
+                    Logout
+                  </button>
+                </li>
+              </>
             )}
           </ul>
         </div>

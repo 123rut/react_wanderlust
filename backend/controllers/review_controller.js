@@ -2,6 +2,11 @@ const Review = require("../models/review");
 const Listing = require("../models/listing");
 const ExpressError = require("../utils/ExpressError");
 
+const pickReviewFields = (reviewData = {}) => ({
+  rating: reviewData.rating,
+  comment: reviewData.comment,
+});
+
 /**
  * POST /api/listings/:id/reviews
  * Create review
@@ -12,7 +17,7 @@ module.exports.createReview = async (req, res) => {
     throw new ExpressError(404, "Listing not found");
   }
 
-  const review = new Review(req.body.review);
+  const review = new Review(pickReviewFields(req.body.review));
   review.author = req.user.id;
 
   listing.reviews.push(review);

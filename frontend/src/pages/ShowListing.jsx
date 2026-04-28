@@ -1,25 +1,31 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import api from "../api/axios";
+import { useAuth } from "../context/useAuth";
 
 const ShowListing = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user, isAuthenticated } = useAuth();
 
   const [listing, setListing] = useState(null);
   const [review, setReview] = useState({ rating: 5, comment: "" });
 
-  const token = localStorage.getItem("token");
-  const currentUser = token ? JSON.parse(atob(token.split(".")[1])) : null;
-
   // 🔹 fetch listing
   useEffect(() => {
     const fetchListing = async () => {
-      const res = await api.get(`/listings/${id}`);
-      setListing(res.data);
+      try {
+        const res = await api.get(`/listings/${id}`);
+        setListing(res.data);
+      } catch {
+        navigate("/listings", {
+          replace: true,
+          state: { message: "Unable to load that listing right now." },
+        });
+      }
     };
     fetchListing();
-  }, [id]);
+  }, [id, navigate]);
 
   // 🔹 submit review
   const submitReview = async (e) => {
@@ -40,17 +46,13 @@ const ShowListing = () => {
 
   // 🔹 delete listing
   const deleteListing = async () => {
-    await api.delete(`/listings/${id}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    await api.delete(`/listings/${id}`);
     navigate("/listings");
   };
 
   if (!listing) return <h3>Loading...</h3>;
 
-  const isOwner = 
-  currentUser && 
-  (listing.owner._id === currentUser.id || listing.owner._id === currentUser._id);
+  const isOwner = user && listing.owner._id === user.id;
 
   return (
     <>
@@ -101,7 +103,7 @@ const ShowListing = () => {
       <hr />
 
       {/* ADD REVIEW */}
-      {currentUser && (
+      {isAuthenticated && (
         <div className="col-8 offset-2">
           <h4>Leave a review</h4>
 

@@ -2,20 +2,45 @@ const jwt = require("jsonwebtoken");
 const Listing = require("../models/listing");
 const Review = require("../models/review");
 const ExpressError = require("../utils/ExpressError");
-const { listingSchema, reviewSchema } = require("../schema");
+const {
+  listingSchema,
+  reviewSchema,
+  signupSchema,
+  loginSchema,
+} = require("../schema");
+
+const getTokenFromRequest = (req) => {
+  const authHeader = req.headers.authorization;
+
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    return authHeader.split(" ")[1];
+  }
+
+  const cookieHeader = req.headers.cookie;
+  if (!cookieHeader) {
+    return null;
+  }
+
+  const cookies = cookieHeader.split(";").map((cookie) => cookie.trim());
+  const tokenCookie = cookies.find((cookie) => cookie.startsWith("token="));
+
+  if (!tokenCookie) {
+    return null;
+  }
+
+  return decodeURIComponent(tokenCookie.slice("token=".length));
+};
 
 /**
  * 🔐 AUTHENTICATION
  * Checks JWT token and attaches user to req.user
  */
 module.exports.isAuthenticated = (req, res, next) => {
-  const authHeader = req.headers.authorization;
+  const token = getTokenFromRequest(req);
 
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  if (!token) {
     return next(new ExpressError(401, "Authentication required"));
   }
-
-  const token = authHeader.split(" ")[1];
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -24,6 +49,36 @@ module.exports.isAuthenticated = (req, res, next) => {
   } catch (err) {
     next(new ExpressError(401, "Invalid or expired token"));
   }
+};
+
+module.exports.validateSignup = (req, res, next) => {
+  const { error, value } = signupSchema.validate(req.body, {
+    abortEarly: false,
+    stripUnknown: true,
+  });
+
+  if (error) {
+    const msg = error.details.map((detail) => detail.message).join(", ");
+    return next(new ExpressError(400, msg));
+  }
+
+  req.body = value;
+  return next();
+};
+
+module.exports.validateLogin = (req, res, next) => {
+  const { error, value } = loginSchema.validate(req.body, {
+    abortEarly: false,
+    stripUnknown: true,
+  });
+
+  if (error) {
+    const msg = error.details.map((detail) => detail.message).join(", ");
+    return next(new ExpressError(400, msg));
+  }
+
+  req.body = value;
+  return next();
 };
 
 /**
@@ -66,26 +121,34 @@ module.exports.isReviewAuthor = async (req, res, next) => {
  * ✅ VALIDATION — Listing
  */
 module.exports.validateListing = (req, res, next) => {
-  const { error } = listingSchema.validate(req.body);
+  const { error, value } = listingSchema.validate(req.body, {
+    abortEarly: false,
+    stripUnknown: true,
+  });
 
   if (error) {
     const msg = error.details.map(el => el.message).join(", ");
     return next(new ExpressError(400, msg));
   }
 
-  next();
+  req.body = value;
+  return next();
 };
 
 /**
  * ✅ VALIDATION — Review
  */
 module.exports.validateReview = (req, res, next) => {
-  const { error } = reviewSchema.validate(req.body);
+  const { error, value } = reviewSchema.validate(req.body, {
+    abortEarly: false,
+    stripUnknown: true,
+  });
 
   if (error) {
     const msg = error.details.map(el => el.message).join(", ");
     return next(new ExpressError(400, msg));
   }
 
-  next();
+  req.body = value;
+  return next();
 };

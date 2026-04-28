@@ -8,17 +8,22 @@ const userSchema = new mongoose.Schema(
       required: true,
       unique: true,
       trim: true,
+      minlength: 3,
+      maxlength: 30,
     },
     email: {
       type: String,
       required: true,
       unique: true,
       lowercase: true,
+      trim: true,
     },
     password: {
       type: String,
       required: true,
-      minlength: 6,
+      minlength: 8,
+      maxlength: 72,
+      select: false,
     },
   },
   { timestamps: true }
@@ -27,19 +32,19 @@ const userSchema = new mongoose.Schema(
 /**
  * 🔐 Hash password before saving
  */
-userSchema.pre("save", async function () {
-  if (!this.isModified("password")) return next();
+userSchema.pre("save", async function (next) {
+  if (!this.isModified("password")) {
+    return next();
+  }
 
   this.password = await bcrypt.hash(this.password, 12);
-  
+  return next();
 });
 
 /**
  * 🔍 Compare password during login
  */
 userSchema.methods.comparePassword = function (candidatePassword) {
-  console.log("comparePassword called for user:", this.email);
-
   return bcrypt.compare(candidatePassword, this.password);
 };
 

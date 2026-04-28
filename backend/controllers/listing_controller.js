@@ -1,6 +1,15 @@
 const Listing = require("../models/listing");
 const ExpressError = require("../utils/ExpressError");
 
+const pickListingFields = (listingData = {}) => ({
+  title: listingData.title,
+  description: listingData.description,
+  price: listingData.price,
+  location: listingData.location,
+  category: listingData.category,
+  country: listingData.country,
+});
+
 /**
  * GET /api/listings
  * Get all listings
@@ -45,16 +54,11 @@ module.exports.getListingById = async (req, res) => {
  * Create listing
  */
 module.exports.createListing = async (req, res) => {
-  // 1. Handle flat (React) or nested (EJS) data
   const listingData = req.body.listing || req.body;
-  const listing = new Listing(listingData);
+  const listing = new Listing(pickListingFields(listingData));
 
-  // 2. Set the owner (CRITICAL: comes from the JWT middleware)
-  // Ensure req.user exists (middleware should handle this, but good to know)
-  listing.owner = req.user.id; 
+  listing.owner = req.user.id;
 
-  // 3. SAFE Image handling
-  // Only try to read 'path' and 'filename' if req.file actually exists
   if (req.file) {
     listing.image = {
       url: req.file.path,
@@ -74,10 +78,14 @@ module.exports.createListing = async (req, res) => {
  * Update listing
  */
 module.exports.updateListing = async (req, res) => {
+  const listingData = pickListingFields(req.body.listing || {});
   const listing = await Listing.findByIdAndUpdate(
     req.params.id,
-    { ...req.body.listing },
-    { new: true }
+    listingData,
+    {
+      new: true,
+      runValidators: true,
+    }
   );
 
   if (!listing) {
