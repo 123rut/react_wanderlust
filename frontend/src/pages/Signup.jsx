@@ -67,6 +67,8 @@ const Signup = () => {
               className="form-control"
               value={formData.username}
               onChange={handleChange}
+              minLength={3}
+              maxLength={30}
               required
             />
           </div>
@@ -91,12 +93,19 @@ const Signup = () => {
             <input
               type="password"
               name="password"
-              placeholder="Enter your password"
+              placeholder="At least 8 characters with a letter and a number"
               className="form-control"
               value={formData.password}
               onChange={handleChange}
+              minLength={8}
+              maxLength={72}
+              pattern="^(?=.*[A-Za-z])(?=.*\d).{8,72}$"
+              title="Password must be 8 to 72 characters and include at least one letter and one number"
               required
             />
+            <div className="form-text">
+              Use 8 to 72 characters with at least one letter and one number.
+            </div>
           </div>
 
           <button className="btn btn-success">Signup</button>

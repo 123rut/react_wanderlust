@@ -1,12 +1,17 @@
 const Listing = require("../models/listing");
 const ExpressError = require("../utils/ExpressError");
+const {
+  getCanonicalCategory,
+  inferListingCategory,
+  matchesCategory,
+} = require("../utils/categories");
 
 const pickListingFields = (listingData = {}) => ({
   title: listingData.title,
   description: listingData.description,
   price: listingData.price,
   location: listingData.location,
-  category: listingData.category,
+  category: getCanonicalCategory(listingData.category || "Trending"),
   country: listingData.country,
 });
 
@@ -16,18 +21,27 @@ const pickListingFields = (listingData = {}) => ({
  */
 module.exports.getAllListings = async (req, res) => {
   const listings = await Listing.find({});
-  res.status(200).json(listings);
+  res.status(200).json(
+    listings.map((listing) => ({
+      ...listing.toObject(),
+      category: inferListingCategory(listing),
+    }))
+  );
 };
 
 
 module.exports.getListingsByCategory = async (req, res) => {
   const { category } = req.params;
+  const listings = await Listing.find({});
 
-  const listings = await Listing.find({
-   category: new RegExp(`^${category}$`, "i"),
-  });
-
-  res.status(200).json(listings);
+  res.status(200).json(
+    listings
+      .filter((listing) => matchesCategory(listing, category))
+      .map((listing) => ({
+        ...listing.toObject(),
+        category: inferListingCategory(listing),
+      }))
+  );
 };
 
 /**

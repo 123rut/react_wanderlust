@@ -79,6 +79,14 @@ const Listings = () => {
 
       {/* LISTINGS */}
       <div className="row mt-3">
+        {listings.length === 0 && (
+          <div className="col-12">
+            <div className="alert alert-info">
+              No listings found for this category yet.
+            </div>
+          </div>
+        )}
+
         {listings.map((listing) => (
           <div className="col-12 col-md-6 col-lg-3 mb-4" key={listing._id}>
             <div className="card listing-card h-100">

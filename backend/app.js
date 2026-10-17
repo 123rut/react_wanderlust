@@ -50,6 +50,17 @@ app.use((err, req, res, next) => {
     return res.status(400).json({ error: "Invalid resource id" });
   }
 
+  if (err.code === 11000) {
+    const duplicateField = Object.keys(err.keyPattern || {})[0];
+    const message =
+      duplicateField === "email"
+        ? "Email already registered"
+        : duplicateField === "username"
+          ? "Username already taken"
+          : "Duplicate value already exists";
+    return res.status(400).json({ error: message });
+  }
+
   const { statusCode = 500, message = "Something went wrong" } = err;
   res.status(statusCode).json({ error: message });
 });

@@ -41,6 +41,7 @@ const buildCookieOptions = () => {
  */
 module.exports.signup = async (req,res,next) => {
   const { username, email, password } = req.body;
+  const normalizedUsername = username.trim();
   const normalizedEmail = email.toLowerCase();
 
   const existingUser = await User.findOne({ email: normalizedEmail });
@@ -48,7 +49,16 @@ module.exports.signup = async (req,res,next) => {
     throw new ExpressError(400, "Email already registered");
   }
 
-  const user = new User({ username, email: normalizedEmail, password });
+  const existingUsername = await User.findOne({ username: normalizedUsername });
+  if (existingUsername) {
+    throw new ExpressError(400, "Username already taken");
+  }
+
+  const user = new User({
+    username: normalizedUsername,
+    email: normalizedEmail,
+    password,
+  });
   await user.save();
 
   const token = generateToken(user);

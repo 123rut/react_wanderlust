@@ -5,6 +5,7 @@ const mongoose = require("mongoose");
 const Listing = require("../models/listing");
 const User = require("../models/user");
 const { data } = require("./data"); // your sampleListings file
+const { inferListingCategory } = require("../utils/categories");
 
 const seedDB = async () => {
   await mongoose.connect(process.env.ATLASDB_URL);
@@ -23,6 +24,7 @@ const seedDB = async () => {
   // 3️⃣ Attach owner + fix bad image URLs
   const listings = data.map((listing) => ({
     ...listing,
+    category: inferListingCategory(listing),
     owner: user._id,
     image: {
       filename: listing.image.filename || "listingimage",
